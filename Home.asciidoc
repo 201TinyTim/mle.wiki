@@ -1,0 +1,74 @@
+%PSYCD3  Cameron Drummond
+ 
+clear all; clc
+emoData = load('Z:\G53MLE\labdata\assessment\multiclass emotion\emotions_data.mat');
+data = emoData.x;
+label = emoData.y;
+ 
+lengthLabel = size(label,1);
+newLabel = zeros(lengthLabel,6);
+for i=1:lengthLabel
+    
+        if (label(i,1) == 1)
+            newLabel(i,1) = 1; 
+        end
+        
+        if ( label(i,1) == 2 )
+           newLabel(i,2) = 1; 
+        end
+       if (label(i,1) ==3) 
+           newLabel(i,3) = 1; 
+       end
+      if (label(i,1)==4) 
+              newLabel(i,4) = 1; 
+      end
+          if (label(i,1) ==5) 
+              newLabel(i,5) = 1; 
+          end
+              if (label(i,1)==6) 
+                   newLabel(i,6) = 1;  
+              end
+                  
+end    
+ 
+newdata = data';
+newlabel = newLabel'; 
+ 
+%%% MEANS is is for cross validation (cant get to work however)
+%%%k=10;              
+%%%cvFolds = crossvalind('Kfold', size(newlabel), k);
+ 
+%%%for i = 1:k
+  %%%  testIndex = (cvFolds==i);
+  %%%  trainIndex = ~testIndex;
+  %%%  trIndex = find(trainIndex);
+  %%%  tstIndex = find(testIndex);
+    
+%Make network
+NET = newff(newdata,newlabel);
+ 
+ 
+%Define parameters
+ 
+%%%  NET.divideFcn = 'divideind';
+%%%  NET.divideParam.trainIndex = trIndex;
+%%%  NET.divideParam.testIndex = tstIndex;
+%%%  NET.trainFcn = 'trainbfg';
+ 
+NET.trainParam.show = 10;
+NET.trainParam.lr = 0.01;
+NET.trainParam.epochs =100;
+NET.trainParam.goal = 1e-13;
+NET.trainParam.min_grad = 1e-15;
+NET.trainParam.max_fail = 10;
+ 
+%Train network
+[NET, tr] = train(NET, newdata, newlabel);
+save
+predictions = NET(newdata);
+ 
+performance = perform(NET,newlabel,predictions)
+plotconfusion(predictions, newlabel) 
+ 
+%%%   end
+
